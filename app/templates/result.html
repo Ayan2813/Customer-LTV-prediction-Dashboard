@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer LTV Result</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            padding: 40px;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            width: 450px;
+            margin: auto;
+            box-shadow: 0px 6px 15px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            text-align: center;
+        }
+        .segment {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff8c00;
+        }
+        button {
+            margin-top: 20px;
+            background: #28A745;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .home-btn {
+            margin-top: 15px;
+            display: block;
+            color: #007BFF;
+            font-size: 14px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Customer: <b>{{ customer_name }}</b></h2>
+    <h2>Customer Lifetime Value</h2>
+    <h1>₹ {{ ltv }}</h1>
+
+    <div class="segment">Segment: {{ segment }} Customer</div>
+
+    <canvas id="rfmChart" style="margin-top: 20px;"></canvas>
+
+    <!-- ✅ DOWNLOAD PDF BUTTON FORM -->
+    <form method="POST" action="/download_report">
+        <input type="hidden" name="customer_name" value="{{ customer_name }}">
+        <input type="hidden" name="ltv" value="{{ ltv }}">
+        <input type="hidden" name="segment" value="{{ segment }}">
+        <input type="hidden" name="recency" value="{{ recency }}">
+        <input type="hidden" name="frequency" value="{{ frequency }}">
+        <input type="hidden" name="monetary" value="{{ monetary }}">
+
+        <button type="submit">Download Report 📄</button>
+    </form>
+
+    <a href="/" class="home-btn">Predict Again</a>
+</div>
+
+<script>
+var recency = Number("{{ recency }}");
+var frequency = Number("{{ frequency }}");
+var monetary = Number("{{ monetary }}");
+
+// Normalize values for chart
+var total = recency + frequency + monetary;
+var recency_norm = recency / total * 100;
+var frequency_norm = frequency / total * 100;
+var monetary_norm = monetary / total * 100;
+
+var ctx = document.getElementById('rfmChart').getContext('2d');
+new Chart(ctx, {
+    type: 'pie',
+    data: {
+        labels: ['Recency', 'Frequency', 'Monetary'],
+        datasets: [{
+            data: [recency_norm, frequency_norm, monetary_norm],
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
